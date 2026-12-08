@@ -24,8 +24,10 @@ namespace OfxSharpLib
         static OfxDocumentParser()
         {
             // No .NET Core / .NET 5+ as code pages do Windows (ex.: 1252) só ficam
-            // disponíveis depois de registrar este provider.
+            // disponíveis depois de registrar este provider. No .NET Framework já são nativas.
+#if !NETFRAMEWORK
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+#endif
         }
 
         public OfxDocument Import(Stream stream, Encoding encoding)

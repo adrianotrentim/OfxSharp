@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks>net462;netstandard2.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <RootNamespace>OfxSharpLib</RootNamespace>
     <AssemblyName>OfxSharpLib</AssemblyName>
@@ -16,6 +16,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Xml.SgmlReader" Version="1.8.30" />
+    <!-- Permite compilar o alvo net462 em máquinas sem o targeting pack (ex.: Linux) -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- No .NET Framework o Windows-1252 já é nativo; só o netstandard precisa do provider -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
     <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
   </ItemGroup>
 

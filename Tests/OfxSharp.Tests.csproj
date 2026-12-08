@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks>net8.0</TargetFrameworks>
+    <!-- No Windows também testa o DLL net462 da biblioteca -->
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net8.0;net462</TargetFrameworks>
     <RootNamespace>OfxSharp.Tests</RootNamespace>
     <AssemblyName>OfxSharp.Tests</AssemblyName>
     <IsPackable>false</IsPackable>
@@ -12,6 +14,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
