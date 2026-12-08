@@ -21,6 +21,13 @@ namespace OfxSharpLib
             { "OLDFILEUID", "NONE" },
         };
 
+        static OfxDocumentParser()
+        {
+            // No .NET Core / .NET 5+ as code pages do Windows (ex.: 1252) só ficam
+            // disponíveis depois de registrar este provider.
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        }
+
         public OfxDocument Import(Stream stream, Encoding encoding)
         {
             using (var reader = new StreamReader(stream, encoding))
@@ -29,9 +36,59 @@ namespace OfxSharpLib
             }
         }
 
+        /// <summary>
+        /// Importa o OFX detectando a codificação pelo cabeçalho do arquivo
+        /// (ENCODING/CHARSET no SGML, ou encoding="..." no XML).
+        /// </summary>
         public OfxDocument Import(Stream stream)
         {
-            return Import(stream, Encoding.Default);
+            byte[] bytes;
+            using (var ms = new MemoryStream())
+            {
+                stream.CopyTo(ms);
+                bytes = ms.ToArray();
+            }
+
+            using (var ms = new MemoryStream(bytes))
+            {
+                return Import(ms, DetectEncoding(bytes));
+            }
+        }
+
+        /// <summary>
+        /// Detecta a codificação de um arquivo OFX a partir do seu cabeçalho.
+        /// Um BOM, se existir, continua tendo prioridade (StreamReader o detecta).
+        /// </summary>
+        internal static Encoding DetectEncoding(byte[] bytes)
+        {
+            // O cabeçalho é sempre ASCII; Latin1 decodifica qualquer byte sem falhar
+            var header = Encoding.GetEncoding("ISO-8859-1").GetString(bytes, 0, Math.Min(bytes.Length, 1024));
+
+            if (header.IndexOf("OFXHEADER:100", StringComparison.Ordinal) != -1)
+            {
+                // OFX 1.x (SGML)
+                if (header.IndexOf("ENCODING:UTF-8", StringComparison.OrdinalIgnoreCase) != -1)
+                    return new UTF8Encoding(false);
+
+                // USASCII com CHARSET 1252/NONE/ISO-8859-1: bancos brasileiros enviam em Windows-1252
+                return Encoding.GetEncoding(1252);
+            }
+
+            // OFX 2.x (XML): respeita a declaração <?xml ... encoding="..."?>
+            var match = System.Text.RegularExpressions.Regex.Match(header, "<\\?xml[^>]*encoding\\s*=\\s*[\"']([^\"']+)[\"']");
+            if (match.Success)
+            {
+                try
+                {
+                    return Encoding.GetEncoding(match.Groups[1].Value);
+                }
+                catch (ArgumentException)
+                {
+                    // codificação desconhecida: cai no padrão do XML
+                }
+            }
+
+            return new UTF8Encoding(false);
         }
 
         public OfxDocument Import(string ofx)
