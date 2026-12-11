@@ -22,7 +22,7 @@
 
   <!-- No .NET Framework o Windows-1252 já é nativo; só o netstandard precisa do provider -->
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
